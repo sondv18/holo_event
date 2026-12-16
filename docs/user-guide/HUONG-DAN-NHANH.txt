@@ -1,0 +1,65 @@
+HOLO Event - HƯỚNG DẪN NHANH
+================================
+
+1. KHỞI ĐỘNG
+   - Bấm biểu tượng "HOLO Event" trên màn hình. Cửa sổ phần mềm tự mở.
+   - Biểu tượng nhỏ ở khay hệ thống: bấm đúp để mở lại; chuột phải để
+     Sao lưu ngay / Mở thư mục dữ liệu / Mở bằng trình duyệt / Thoát.
+   - Lần đầu: nhập tên cửa hàng, tạo tài khoản chủ (mật khẩu + mã PIN),
+     đọc và tích ô đồng ý điều khoản. Có thể bật dữ liệu mẫu để làm quen.
+
+2. CHUẨN BỊ
+   - Kho > Loại thiết bị & bảng giá: nhóm (âm thanh, ánh sáng, sân khấu, bàn
+     ghế, nhà bạt, LED, máy phát), theo serial hoặc theo số lượng, giá giờ /
+     ngày / tuần, cọc, giá bồi thường khi mất.
+   - Kho > Thiết bị & kiểm định: thêm từng chiếc (serial) hoặc kho số lượng
+     (ghế, micro, tấm sân khấu); nhập thêm / ghi giảm có lý do.
+   - Kho > Gói thiết bị: gói âm thanh hội nghị, tiệc cưới... gồm loại x số lượng.
+   - Kho > Đội kỹ thuật & xe: tên đội, đội trưởng, số người; biển số xe.
+   - Cài đặt: giờ một ca, giá bán / chi phí ca, chi phí xe mỗi chuyến, phí
+     vận chuyển, điều khoản hợp đồng.
+
+3. BÁO GIÁ VÀ ĐẶT SỰ KIỆN
+   - "Tạo báo giá sự kiện": tên sự kiện, địa điểm, người liên hệ tại chỗ;
+     4 mốc giờ: bắt đầu giao lắp, sự kiện bắt đầu, kết thúc, thu hồi xong.
+     Thiết bị bị khóa suốt từ giao lắp tới thu hồi; tiền thuê tính theo giờ
+     sự kiện.
+   - "Thêm theo gói" hoặc chọn từng thiết bị còn trống; chọn khách; nhập km,
+     số chuyến để tính vận chuyển. Lưu báo giá (chưa giữ) hoặc Đặt sự kiện.
+   - Mở ca (Sự kiện > Ca làm việc) trước khi thu cọc / thu tiền.
+
+4. LỊCH GIAO LẮP - VẬN HÀNH - THU HỒI
+   - Trong chi tiết đơn > "Lên lịch việc": loại việc, giờ, đội, xe, số người.
+     Một đội / một xe không nhận hai việc trùng giờ. Nhân công tính theo ca.
+   - Màn "Lịch giao lắp - thu hồi" xem việc theo ngày, lọc đội / xe, xuất Excel.
+   - Kỹ thuật bấm "Xong" khi làm xong việc.
+
+5. TẠI SỰ KIỆN
+   - "Xuất kho, giao lắp": biên bản từng dòng (số lượng, phụ kiện, tình trạng,
+     ảnh). Thiếu điều kiện (cọc, kiểm định) thì quản lý nhập PIN.
+   - "Nghiệm thu với khách" trước giờ sự kiện: ghi người ký phía khách.
+   - Phát sinh tại hiện trường (thêm thiết bị, giờ, dịch vụ): Phụ phí > Phát
+     sinh tại hiện trường, ghi người yêu cầu, quản lý duyệt bằng PIN.
+   - "Kéo dài sự kiện" khi khách xin thêm giờ (hạn thu hồi dời theo).
+
+6. THU HỒI, ĐỐI SOÁT, QUYẾT TOÁN
+   - "Thu hồi thiết bị": nhập số về, số hỏng, số mất từng dòng (thu nhiều lần
+     được). Bảng "Đối soát thiết bị" cho biết xuất kho = về tốt + hỏng + mất +
+     còn ở sự kiện. Hỏng tự lập phiếu sửa; mất tính bồi thường.
+   - Còn việc chưa xong thì chưa quyết toán được. Quyết toán: cấn cọc, hoàn
+     cọc dư, thu thêm hoặc ghi công nợ. In biên bản thu hồi, đối soát.
+   - Báo cáo > Lãi từng sự kiện: doanh thu - chi phí nhân công, xe, sửa chữa.
+
+7. KẾT CA
+   - Sự kiện > Ca làm việc > Kết ca > nhập tiền mặt đếm thực tế.
+
+8. SAO LƯU - RẤT QUAN TRỌNG
+   - Phần mềm tự sao lưu mỗi ngày, khi kết ca và khi thoát.
+   - Vào "Sao lưu" đặt THƯ MỤC SAO LƯU NGOÀI (USB, ổ khác, OneDrive...).
+     Đặt mật khẩu sao lưu: dữ liệu có CCCD, mã số thuế của khách.
+   - Dữ liệu nằm tại: %LOCALAPPDATA%\EventHoloAI\data
+
+9. GIẤY PHÉP
+   Phần mềm tự do theo GNU GPL v3 hoặc mới hơn (xem LICENSE.txt).
+   Không có bảo hành. Hợp đồng in ra là mẫu tham khảo, không phải tư vấn
+   pháp lý; phiếu in ra không phải hóa đơn điện tử theo quy định thuế.

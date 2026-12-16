@@ -1,0 +1,34 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# HOLO Event chạy trên VPS: Caddy (HTTPS tự động) -> POS. Cấu hình trong file .env cạnh file này.
+# Chạy:      docker compose up -d
+# Mã khởi tạo lần đầu:  docker compose logs event
+# Cập nhật:  docker compose pull && docker compose up -d
+services:
+  event:
+    image: ghcr.io/sondv18/holo_event:${EV_VERSION:-2}
+    restart: unless-stopped
+    environment:
+      EV_PUBLIC_HOSTS: ${EV_DOMAIN:?Khai báo EV_DOMAIN trong file .env}
+      EV_EXTERNAL_BACKUP_DIR: /backup-ext
+      TZ: ${TZ:-Asia/Ho_Chi_Minh}
+    volumes:
+      - ./data:/data
+      - ./backup-ext:/backup-ext
+    # Không mở cổng POS ra ngoài: chỉ Caddy truy cập được qua mạng nội bộ Docker.
+    expose:
+      - "48120"
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    depends_on:
+      - event
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      EV_DOMAIN: ${EV_DOMAIN}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy-data:/data
+      - ./caddy-config:/config
