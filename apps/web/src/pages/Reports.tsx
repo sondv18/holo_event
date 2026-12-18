@@ -52,7 +52,11 @@ export default function Reports() {
         <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-4">
           <Stat label={t('Doanh thu')} value={money(s.revenueMinor)} sub={t('{n} đơn · tiền thuê {base} · phụ phí {charges}', { n: s.rentals, base: money(s.baseMinor), charges: money(s.chargesMinor) })} />
           <Stat label={t('Giảm giá')} value={money(s.discountMinor)} />
-          <Stat label={t('Chi phí bảo dưỡng')} value={money(s.maintenanceCostMinor)} />
+          <Stat
+            label={t('Chi phí đội, xe, bảo dưỡng')}
+            value={money(s.crewCostMinor + s.maintenanceCostMinor)}
+            sub={t('đội, xe {crew} · bảo dưỡng {maint}', { crew: money(s.crewCostMinor), maint: money(s.maintenanceCostMinor) })}
+          />
           <Stat label={t('Lợi nhuận')} value={money(s.profitMinor)} tone="green" />
         </div>
       )}

@@ -52,6 +52,14 @@ export function revenueSummary(ctx: AppContext, actor: Actor, r: Range, branchId
     r.to,
     ...bf2.params,
   )!.c as number;
+  // Chi phí đội kỹ thuật (giá vốn ca) và xe của các đơn ghi nhận trong kỳ (BR-35)
+  let crewCost = 0;
+  for (const x of rows) {
+    crewCost += ctx.db.get<Row>(
+      "SELECT COALESCE(SUM(labor_cost_minor + vehicle_cost_minor),0) AS c FROM event_jobs WHERE rental_id = ? AND status <> 'cancelled'",
+      x.id,
+    )!.c as number;
+  }
   return {
     rentals: rows.length,
     baseMinor: base,
@@ -61,7 +69,8 @@ export function revenueSummary(ctx: AppContext, actor: Actor, r: Range, branchId
     laborMinor: labor,
     revenueMinor: base + transport + labor + charges - discount,
     maintenanceCostMinor: maint,
-    profitMinor: base + transport + labor + charges - discount - maint,
+    crewCostMinor: crewCost,
+    profitMinor: base + transport + labor + charges - discount - maint - crewCost,
     cashflow: pays.map((p) => ({ kind: p.kind as string, method: p.method as string, amountMinor: p.amount as number })),
   };
 }

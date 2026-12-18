@@ -221,6 +221,20 @@ describe('BR-35 lãi từng sự kiện', () => {
     expect(e.profitMinor).toBe(e.revenueMinor - e.costMinor);
     expect((await admin.get('/reports/events?from=2026-12-01&to=2026-12-31&format=xlsx')).statusCode).toBe(200);
   });
+
+  it('BR-35 thẻ lợi nhuận tổng trừ cả chi phí đội kỹ thuật và xe của đơn đã thu hồi', async () => {
+    for (const [k, v] of Object.entries({ laborShiftHours: 8, laborShiftPriceMinor: 400_000, laborShiftCostMinor: 300_000, vehicleTripCostMinor: 500_000 })) env.ctx.setSetting(k, v);
+    const w = { startAt: T0, eventStartAt: T0 + HOUR, eventEndAt: T0 + 5 * HOUR, endAt: T0 + 8 * HOUR };
+    const r = (await eventBook([[chairs.id, 10]], w)).json();
+    await job(r.id, 'setup', w.startAt, w.eventStartAt, { staffCount: 2 });
+    await openShift(admin);
+    const ho = await admin.ok<any>('POST', `/rentals/${r.id}/handover`, { lines: r.lines.map((l: any) => ({ lineId: l.id, ...inspection(0) })), docsVerified: true, clientKey: idem() });
+    env.clock.now = w.eventEndAt + HOUR;
+    await admin.ok('POST', `/rentals/${r.id}/return`, { lines: ho.lines.map((l: any) => ({ lineId: l.id, qty: l.qtyOut, ...inspection(0) })), clientKey: idem() });
+    const s = await admin.ok<any>('GET', '/reports/summary?from=2026-12-01&to=2026-12-31');
+    expect(s.crewCostMinor).toBe(2 * 300_000 + 500_000);
+    expect(s.profitMinor).toBe(s.revenueMinor - s.maintenanceCostMinor - s.crewCostMinor);
+  });
 });
 
 describe('BR-36 gói thiết bị', () => {

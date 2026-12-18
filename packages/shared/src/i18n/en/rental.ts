@@ -1029,5 +1029,9 @@ const en: Record<string, string> = {
   'Đơn đã đóng: chỉ điều chỉnh qua chứng từ liên kết. Đơn sẽ mở lại ở trạng thái Đã thu hồi để thu / hoàn phần chênh.': 'The order is closed: adjust only via linked documents. The order reopens as Recovered to collect / refund the difference.',
   'lập báo giá, đặt sự kiện, lên lịch giao lắp – thu hồi, xuất kho, thu hồi, thu cọc và tiền, mở / kết ca.': 'create quotes, book events, schedule setup – teardown, dispatch, recover, collect deposits and payments, open / close shifts.',
   'xem lịch giao lắp, đánh dấu việc xong, thu hồi thiết bị, làm phiếu bảo dưỡng, khóa thiết bị không đạt an toàn.': 'view the setup schedule, mark jobs done, recover equipment, handle maintenance orders, lock unsafe equipment.',
+
+  // HOLO Event
+  'Chi phí đội, xe, bảo dưỡng': 'Crew, vehicle and maintenance cost',
+  'đội, xe {crew} · bảo dưỡng {maint}': 'crew, vehicles {crew} · maintenance {maint}',
 };
 export default en;
