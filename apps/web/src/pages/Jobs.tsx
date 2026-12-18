@@ -100,7 +100,7 @@ export default function Jobs() {
                   </span>
                 </div>
                 <div className="w-40">{j.crewName ?? <Badge color="red">{t('Chưa phân đội')}</Badge>}</div>
-                <div className="w-28 font-mono">{j.vehiclePlate ?? (j.kind === 'operate' ? '' : <Badge color="amber">{t('Chưa có xe')}</Badge>)}</div>
+                <div className="w-28">{j.vehiclePlate ? <span className="font-mono">{j.vehiclePlate}</span> : (j.kind === 'operate' ? '' : <Badge color="amber">{t('Chưa có xe')}</Badge>)}</div>
                 <div className="w-36 text-slate-600">
                   {j.staffCount} {t('người')} × {j.shifts} {t('ca')}
                   {j.laborMinor ? ` · ${money(j.laborMinor)}` : ''}
