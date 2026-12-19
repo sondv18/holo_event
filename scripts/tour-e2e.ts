@@ -5,10 +5,11 @@
 //  3) Hành trình liền mạch: chạy trọn từ đầu (trang Hướng dẫn > Xem toàn bộ), kiểm tra thứ tự màn, nút "Tiếp: <màn> →",
 //     "Trước" quay về màn trước; dừng giữa chừng rồi "Tiếp tục từ chỗ dừng"; bấm ❓ > "Từ màn này đến hết" ở màn giữa.
 // Chạy trên máy tính (1366x800) và điện thoại (390x844). Không ghi gì vào dữ liệu ngoài việc mở ca nếu chưa mở.
+// Thêm: tour Đơn sự kiện mở một đơn thật ở danh sách, popover phải sang bước bên trong chi tiết đơn.
 //
 // Cách chạy (Node 26 chạy thẳng file .ts):
-//   POS_E2E_URL=http://127.0.0.1:47871 POS_E2E_USER=chu POS_E2E_PASS=... \
-//   [POS_E2E_USER2=thungan POS_E2E_PASS2=...] [POS_E2E_SHOTS=thu-muc-anh] [POS_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
+//   EV_E2E_URL=http://127.0.0.1:47916 EV_E2E_USER=chu EV_E2E_PASS=... \
+//   [EV_E2E_USER2=kinhdoanh EV_E2E_PASS2=...] [EV_E2E_USER3=kythuat EV_E2E_PASS3=...] [EV_E2E_SHOTS=thu-muc-anh] [EV_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,14 +17,15 @@ import { chromium, type Browser, type BrowserContext, type Page } from 'playwrig
 import { FULL_JOURNEY, TOURS } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
-const BASE = (process.env.POS_E2E_URL ?? 'http://127.0.0.1:47820').replace(/\/$/, '');
-const SHOTS = process.env.POS_E2E_SHOTS ?? '';
+const BASE = (process.env.EV_E2E_URL ?? 'http://127.0.0.1:48120').replace(/\/$/, '');
+const SHOTS = process.env.EV_E2E_SHOTS ?? '';
 const accounts = [
-  { user: process.env.POS_E2E_USER, pass: process.env.POS_E2E_PASS },
-  { user: process.env.POS_E2E_USER2, pass: process.env.POS_E2E_PASS2 },
+  { user: process.env.EV_E2E_USER, pass: process.env.EV_E2E_PASS },
+  { user: process.env.EV_E2E_USER2, pass: process.env.EV_E2E_PASS2 },
+  { user: process.env.EV_E2E_USER3, pass: process.env.EV_E2E_PASS3 },
 ].filter((a): a is { user: string; pass: string } => !!a.user && !!a.pass);
 if (!accounts.length) {
-  console.error('Cần POS_E2E_USER và POS_E2E_PASS (tài khoản thử).');
+  console.error('Cần EV_E2E_USER và EV_E2E_PASS (tài khoản thử).');
   process.exit(2);
 }
 
@@ -37,7 +39,7 @@ const warn: string[] = [];
 const sel = (n: string) => `[data-tour="${n}"]`;
 
 async function launch(): Promise<Browser> {
-  const b = process.env.POS_E2E_BROWSER ?? 'msedge';
+  const b = process.env.EV_E2E_BROWSER ?? 'msedge';
   if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true });
   return chromium.launch({ executablePath: b, headless: true });
 }
@@ -59,7 +61,7 @@ async function login(ctx: BrowserContext, user: string, pass: string) {
   const r = await ctx.request.post(`${BASE}/api/v1/auth/login`, { data: { username: user, password: pass } });
   if (!r.ok()) throw new Error(`Đăng nhập ${user} lỗi ${r.status()}`);
   const me = await (await ctx.request.get(`${BASE}/api/v1/auth/me`)).json();
-  // Ca bán hàng: mở nếu chưa có (màn bán hàng chỉ hiện đầy đủ khi đã mở ca)
+  // Ca làm việc: mở nếu chưa có (thu cọc, thu tiền cần ca đang mở)
   const cur = await ctx.request.get(`${BASE}/api/v1/shifts/current`);
   const shift = cur.ok() ? await cur.text() : '';
   if ((!shift || shift === 'null') && me.permissions.includes('shifts.open_close')) {
@@ -70,7 +72,7 @@ async function login(ctx: BrowserContext, user: string, pass: string) {
 
 /** Đánh dấu đã xem tour Chào mừng + đang ở phiên bản hiện tại để không tự bật tour khi kiểm tra. */
 async function quietOnboarding(ctx: BrowserContext, storeId: string, userId: string) {
-  const key = `holo.onb.v1:pos:${storeId}:${userId}`;
+  const key = `holo.onb.v1:event:${storeId}:${userId}`;
   await ctx.addInitScript(
     ([k]) => {
       if (sessionStorage.getItem('e2e-init')) return;
@@ -273,6 +275,53 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
   }
 }
 
+/**
+ * Tour Đơn sự kiện đi vào trong một đơn thật: bấm một dòng ở danh sách, ngay khi chi tiết đơn vẽ xong thì popover phải
+ * sang bước bên trong (không còn đứng ở "Mở một đơn"), rồi đi hết các bước.
+ */
+async function runRentalInOrder(page: Page, label: string, viewer: { role: string; permissions: string[] }) {
+  if (!visibleTours(TOURS, viewer).some((t) => t.id === 'rental')) return;
+  await page.goto(BASE + '/guide');
+  await page.locator('[data-guide-tour="rental"] button').click();
+  let p = await readPop(page);
+  if (p?.step !== 'rental:0') return void errors.push(`[${label}] rental: không mở được bước đầu (${p?.step})`);
+  await clickAndWaitChange(page, '.driver-popover-next-btn', 'rental:0');
+  p = await readPop(page);
+  if (p?.step !== 'rental:1') return void errors.push(`[${label}] rental: không tới bước "Mở một đơn" (${p?.step})`);
+  // Máy tính: bảng (tbody tr); điện thoại: thẻ (Table của app vẽ danh sách thẻ dưới lg)
+  const rows = page.locator(`${sel('rentals-list')} tbody tr:visible, ${sel('rentals-list')} .space-y-2 > div:visible`);
+  if (!(await rows.count())) return void warn.push(`[${label}] rental: danh sách đơn trống, không thử được phần trong đơn`);
+  const done = rows.filter({ hasText: /Đã đóng|Closed|Đã thu hồi|Returned/ });
+  await ((await done.count()) ? done.first() : rows.first()).click({ force: true });
+  await page.locator(sel('rental-event')).first().waitFor({ state: 'visible', timeout: 10000 });
+  const moved = await page
+    .waitForFunction(() => {
+      const st = document.querySelector('.driver-popover')?.getAttribute('data-tour-step') ?? '';
+      return /^rental:\d+$/.test(st) && st !== 'rental:0' && st !== 'rental:1';
+    }, null, { timeout: 800 })
+    .then(() => true, () => false);
+  if (!moved) return void errors.push(`[${label}] rental: đã mở đơn nhưng popover không sang bước bên trong (vẫn ${(await readPop(page, 500))?.step})`);
+  const steps = TOURS.find((t) => t.id === 'rental')!.steps;
+  const seen: string[] = [];
+  for (let n = 0; n < 12; n++) {
+    p = await readPop(page, 3000);
+    if (!p) break;
+    const target = String(steps[Number(p.step.split(':')[1])]?.target ?? '');
+    if (!target.startsWith('rental-')) errors.push(`[${label}] rental: bước ${p.step} không nằm trong đơn`);
+    seen.push(target);
+    if (SHOTS) await page.screenshot({ path: path.join(SHOTS, `${label}-rental-trong-don-${String(n + 1).padStart(2, '0')}.png`) });
+    if (isDone(p.next)) {
+      await page.locator('.driver-popover-next-btn').click();
+      break;
+    }
+    await clickAndWaitChange(page, '.driver-popover-next-btn', p.step);
+  }
+  if (seen.length < 3) errors.push(`[${label}] rental: chỉ hiện ${seen.length} bước trong đơn (${seen.join(', ')})`);
+  await page.waitForTimeout(300);
+  if (await page.locator('.driver-popover').isVisible()) errors.push(`[${label}] rental: chưa đóng sau bước cuối`);
+  console.log(`  ${label} rental trong đơn: ${seen.join(' → ')}`);
+}
+
 const browser = await launch();
 try {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
@@ -287,6 +336,7 @@ try {
       console.log(`Kiểm tra ${label}`);
       await checkSelectors(page, label, me, vp.desktop);
       await runTours(page, label, me);
+      await runRentalInOrder(page, label, me);
       await runJourney(page, label, me, vp.desktop);
       await ctx.close();
     }
