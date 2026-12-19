@@ -45,7 +45,7 @@ export default function Calendar() {
   return (
     <div className="space-y-3">
       <PageHeader title={t('Lịch thiết bị')}>{t('Bấm vào ô trống để đặt thiết bị, bấm vào thanh để xem đơn.')}</PageHeader>
-      <div className="flex flex-wrap items-center gap-2">
+      <div data-tour="calendar-toolbar" className="flex flex-wrap items-center gap-2">
         <Button variant="outline" size="sm" onClick={() => setStart(start - Math.max(1, Math.floor(days / 2)) * DAY_MS)} aria-label={t('Lùi')}>
           <ChevronLeft size={16} />
         </Button>
@@ -75,7 +75,7 @@ export default function Calendar() {
         <div className="w-48">
           <BranchSelect value={branchId} onChange={setBranchId} />
         </div>
-        <div className="ml-auto flex flex-wrap gap-2 text-xs">
+        <div data-tour="calendar-legend" className="ml-auto flex flex-wrap gap-2 text-xs">
           {(['reserved', 'active', 'overdue', 'returned', 'maintenance'] as const).map((k) => (
             <span key={k} className={cx('rounded px-2 py-0.5', COLORS[k])}>
               {k === 'overdue' ? t('Quá hạn trả') : k === 'maintenance' ? t('Bảo dưỡng / sửa chữa') : statusLabel(k)}
@@ -86,7 +86,7 @@ export default function Calendar() {
       {q.isLoading && <Loading />}
       {q.data && q.data.assets.length === 0 && <Alert kind="info">{t('Chưa có thiết bị nào. Vào Thiết bị & kiểm định để thêm.')}</Alert>}
       {q.data && q.data.assets.length > 0 && (
-        <div className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <div data-tour="calendar-grid" className="overflow-x-auto rounded-xl border border-slate-200 bg-white">
           <div style={{ minWidth: 180 + days * (days > 14 ? 44 : 80) }}>
             <div className="sticky top-0 z-10 flex border-b border-slate-200 bg-slate-50 text-xs">
               <div className="w-44 shrink-0 px-2 py-2 font-semibold">{t('Thiết bị')}</div>

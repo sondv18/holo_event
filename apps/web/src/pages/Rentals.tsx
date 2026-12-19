@@ -111,7 +111,7 @@ export default function Rentals() {
           </>
         }
       />
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
+      <div data-tour="rentals-filter" className="grid gap-2 sm:grid-cols-2 lg:grid-cols-6">
         <Input className="lg:col-span-2" placeholder={t('Số hợp đồng, sự kiện, địa điểm, khách, SĐT, serial…')} value={q} onChange={(e) => (setQ(e.target.value), setOffset(0))} />
         <Select value={view === 'overdue' ? 'overdue' : status} onChange={(e) => (e.target.value === 'overdue' ? setFilter('view', 'overdue') : setFilter('status', e.target.value))}>
           <option value="">{t('Mọi trạng thái')}</option>
@@ -126,52 +126,54 @@ export default function Rentals() {
         <Input type="date" value={from} title={t('Từ ngày')} onChange={(e) => (setFrom(e.target.value), setOffset(0))} />
         <Input type="date" value={to} title={t('Đến ngày')} onChange={(e) => (setTo(e.target.value), setOffset(0))} />
       </div>
-      <Table
-        rows={list.data?.items ?? []}
-        rowKey={(r) => r.id}
-        onRow={(r) => nav(`/rentals/${r.id}`)}
-        columns={[
-          { key: 'c', header: t('Số hợp đồng'), render: (r) => <span className="font-mono font-semibold">{r.code}</span> },
-          {
-            key: 'ev',
-            header: t('Sự kiện'),
-            render: (r) => (
-              <div className="max-w-xs">
-                <div className="truncate font-semibold">{r.eventName ?? '—'}</div>
-                <div className="truncate text-xs text-slate-500">{r.venueName ?? ''}</div>
-              </div>
-            ),
-          },
-          {
-            key: 'k',
-            header: t('Khách hàng'),
-            render: (r) => (
-              <div>
-                <div>{r.customerName}</div>
-                <div className="text-xs text-slate-500">{r.customerPhone}</div>
-              </div>
-            ),
-          },
-          {
-            key: 'x',
-            header: t('Thiết bị'),
-            render: (r) => (
-              <div className="max-w-xs">
-                <div className="truncate" title={r.items}>
-                  {r.items}
+      <div data-tour="rentals-list">
+        <Table
+          rows={list.data?.items ?? []}
+          rowKey={(r) => r.id}
+          onRow={(r) => nav(`/rentals/${r.id}`)}
+          columns={[
+            { key: 'c', header: t('Số hợp đồng'), render: (r) => <span className="font-mono font-semibold">{r.code}</span> },
+            {
+              key: 'ev',
+              header: t('Sự kiện'),
+              render: (r) => (
+                <div className="max-w-xs">
+                  <div className="truncate font-semibold">{r.eventName ?? '—'}</div>
+                  <div className="truncate text-xs text-slate-500">{r.venueName ?? ''}</div>
                 </div>
-                {r.siteAddress && <div className="truncate text-xs text-slate-500">{r.siteAddress}</div>}
-              </div>
-            ),
-          },
-          { key: 's', header: t('Diễn ra'), render: (r) => dt(r.eventStartAt ?? r.startAt) },
-          { key: 'e', header: t('Thu hồi'), render: (r) => dt(r.actualEndAt ?? r.endAt) },
-          { key: 't', header: t('Tổng tiền'), align: 'right', render: (r) => money(r.totalMinor) },
-          { key: 'b', header: t('Còn phải thu'), align: 'right', render: (r) => (r.balanceMinor > 0 ? <span className="font-semibold text-red-600">{money(r.balanceMinor)}</span> : money(r.balanceMinor)) },
-          { key: 'd', header: t('Cọc đang giữ'), align: 'right', render: (r) => money(r.depositHeldMinor) },
-          { key: 'st', header: t('Trạng thái'), render: (r) => <StatusBadge status={r.status} overdue={r.overdue} /> },
-        ]}
-      />
+              ),
+            },
+            {
+              key: 'k',
+              header: t('Khách hàng'),
+              render: (r) => (
+                <div>
+                  <div>{r.customerName}</div>
+                  <div className="text-xs text-slate-500">{r.customerPhone}</div>
+                </div>
+              ),
+            },
+            {
+              key: 'x',
+              header: t('Thiết bị'),
+              render: (r) => (
+                <div className="max-w-xs">
+                  <div className="truncate" title={r.items}>
+                    {r.items}
+                  </div>
+                  {r.siteAddress && <div className="truncate text-xs text-slate-500">{r.siteAddress}</div>}
+                </div>
+              ),
+            },
+            { key: 's', header: t('Diễn ra'), render: (r) => dt(r.eventStartAt ?? r.startAt) },
+            { key: 'e', header: t('Thu hồi'), render: (r) => dt(r.actualEndAt ?? r.endAt) },
+            { key: 't', header: t('Tổng tiền'), align: 'right', render: (r) => money(r.totalMinor) },
+            { key: 'b', header: t('Còn phải thu'), align: 'right', render: (r) => (r.balanceMinor > 0 ? <span className="font-semibold text-red-600">{money(r.balanceMinor)}</span> : money(r.balanceMinor)) },
+            { key: 'd', header: t('Cọc đang giữ'), align: 'right', render: (r) => money(r.depositHeldMinor) },
+            { key: 'st', header: t('Trạng thái'), render: (r) => <StatusBadge status={r.status} overdue={r.overdue} /> },
+          ]}
+        />
+      </div>
       {list.data && <Pager total={list.data.total} limit={LIMIT} offset={offset} onChange={setOffset} />}
     </div>
   );

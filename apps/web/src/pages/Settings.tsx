@@ -10,6 +10,7 @@ import { QrImage } from '../components/QrImage.tsx';
 import { ChangePassword } from './Users.tsx';
 import { Button, Card, Checkbox, Field, Input, MoneyInput, PageHeader, Select, Textarea } from '../components/ui.tsx';
 import { Appearance } from '../components/Appearance.tsx';
+import { OnboardingSettingsCard } from '../onboarding/index.ts';
 
 export default function Settings() {
   const can = useApp((s) => s.can);
@@ -26,6 +27,7 @@ export default function Settings() {
       <div className="space-y-4">
         <PageHeader title={t('Cài đặt')} />
         <Appearance />
+        <OnboardingSettingsCard />
         <ChangePassword />
       </div>
     );
@@ -50,14 +52,17 @@ export default function Settings() {
       <PageHeader
         title={t('Cài đặt')}
         actions={
-          <Button onClick={() => void save()} loading={busy}>
+          <Button data-tour="settings-save" onClick={() => void save()} loading={busy}>
             {t('Lưu cài đặt')}
           </Button>
         }
       />
       <div className="grid gap-4 lg:grid-cols-2">
-        <Appearance />
-        <Card title={t('Thông tin cửa hàng (in trên hợp đồng)')}>
+        <div className="space-y-4">
+          <Appearance />
+          <OnboardingSettingsCard />
+        </div>
+        <Card tour="settings-store" title={t('Thông tin cửa hàng (in trên hợp đồng)')}>
           <div className="space-y-3">
             <Field label={t('Tên cửa hàng')}>
               <Input value={f.name} onChange={set('name')} />
@@ -119,7 +124,7 @@ export default function Settings() {
             <div className="text-xs text-slate-500">{t('Mã QR chỉ chứa thông tin tài khoản và số tiền; phần mềm không kết nối ngân hàng. Nhân viên tự kiểm tra tiền đã về.')}</div>
           </div>
         </Card>
-        <Card title={t('Cho thuê & bảo mật')}>
+        <Card tour="settings-rental" title={t('Cho thuê & bảo mật')}>
           <div className="space-y-3">
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t('Thời gian chuẩn bị thiết bị giữa hai đơn (phút)')} hint={t('Thiết bị trả về cần bấy nhiêu phút kiểm tra, vệ sinh mới cho đơn sau nhận.')}>

@@ -54,14 +54,14 @@ export default function Jobs() {
       <PageHeader
         title={t('Lịch giao lắp – thu hồi')}
         actions={
-          <Button variant="outline" onClick={() => window.open(`/api/v1/jobs?${qs}&format=xlsx`, '_blank')}>
+          <Button data-tour="jobs-export" variant="outline" onClick={() => window.open(`/api/v1/jobs?${qs}&format=xlsx`, '_blank')}>
             <Download size={16} /> {t('Xuất Excel')}
           </Button>
         }
       >
         {t('Việc của đội kỹ thuật theo ngày. Thiết bị bị khóa suốt từ lúc giao lắp tới khi thu hồi xong.')}
       </PageHeader>
-      <div className="flex flex-wrap items-end gap-3">
+      <div data-tour="jobs-filter" className="flex flex-wrap items-end gap-3">
         <Field label={t('Từ ngày')}>
           <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
         </Field>
@@ -81,7 +81,7 @@ export default function Jobs() {
       </div>
       {!days.length && <div className="text-sm text-slate-500">{t('Không có lịch việc trong khoảng này')}</div>}
       {days.map(([day, jobs]) => (
-        <Card key={day} title={d(jobs[0].startAt)}>
+        <Card key={day} tour="jobs-day" title={d(jobs[0].startAt)}>
           <div className="divide-y divide-slate-100">
             {jobs.map((j) => (
               <div key={j.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-sm">
@@ -108,7 +108,7 @@ export default function Jobs() {
                 <div className="flex items-center gap-1">
                   {j.status !== 'planned' && <Badge color={j.status === 'done' ? 'green' : 'slate'}>{jobStatusLabel(j.status)}</Badge>}
                   {j.status === 'planned' && can('jobs.complete') && (
-                    <Button size="sm" variant="outline" onClick={() => void complete(j)}>
+                    <Button data-tour="jobs-done" size="sm" variant="outline" onClick={() => void complete(j)}>
                       <CheckCircle2 size={14} /> {t('Xong')}
                     </Button>
                   )}

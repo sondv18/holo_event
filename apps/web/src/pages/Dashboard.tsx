@@ -7,6 +7,7 @@ import { serviceText } from './Assets.tsx';
 import { useApp } from '../lib/store.ts';
 import { t, tMsg } from '../lib/i18n.ts';
 import { Alert, Card, Loading, PageHeader, Stat } from '../components/ui.tsx';
+import { OnboardingChecklist } from '../onboarding/index.ts';
 
 export default function Dashboard() {
   const can = useApp((s) => s.can);
@@ -19,6 +20,7 @@ export default function Dashboard() {
   return (
     <div>
       <PageHeader title={t('Xin chào, {name}', { name: me.user.fullName })}>{t('Tổng quan hoạt động hôm nay')}</PageHeader>
+      <OnboardingChecklist />
       <div className="mb-4 space-y-2">
         {info.data?.backup?.externalWarning && can('backup.create') && (
           <Alert kind="warn">
@@ -43,7 +45,7 @@ export default function Dashboard() {
         <Loading />
       ) : (
         <div className="space-y-4">
-          <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-4">
+          <div data-tour="dash-stats" className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-4">
             <Stat label={t('Thiết bị đang ở sự kiện')} value={`${d.assetStates.on_rent ?? 0}`} sub={t('Công suất hiện tại {pct}', { pct: pct(d.utilizationNowBp) })} />
             <Stat
               label={t('Thiết bị sẵn sàng')}
@@ -84,7 +86,7 @@ export default function Dashboard() {
               ))}
             </Alert>
           )}
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div data-tour="dash-lists" className="grid gap-4 lg:grid-cols-2">
             <JobList title={t('Lịch giao lắp – thu hồi hôm nay')} rows={d.jobsToday} empty={t('Hôm nay không có việc')} />
             <JobList title={t('Việc 3 ngày tới chưa phân đội / xe')} rows={d.jobsUnassigned} tone="red" empty={t('Mọi việc đã phân đội và xe')} />
             <RentalList title={t('Sự kiện trong 24 giờ chưa nghiệm thu')} rows={d.notAccepted} at="startAt" tone="red" empty={t('Không có')} />

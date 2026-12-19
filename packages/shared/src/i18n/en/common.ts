@@ -31,6 +31,7 @@ const en: Record<string, string> = {
   'Cài đặt': 'Settings',
   'Sao lưu & khôi phục': 'Backup & restore',
   'Giới thiệu': 'About',
+  'Hướng dẫn': 'Guide',
   'Đóng menu': 'Close menu',
   'Mở menu': 'Open menu',
   'Đăng xuất': 'Log out',

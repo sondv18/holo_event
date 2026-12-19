@@ -46,7 +46,7 @@ export default function Packages() {
         title={t('Gói thiết bị')}
         actions={
           writable && (
-            <Button onClick={() => setEdit({ name: '', category: 'audio', description: '', active: true, items: [{ typeId: '', qty: 1 }] })}>
+            <Button data-tour="packages-add" onClick={() => setEdit({ name: '', category: 'audio', description: '', active: true, items: [{ typeId: '', qty: 1 }] })}>
               <Plus size={16} /> {t('Thêm gói')}
             </Button>
           )

@@ -93,7 +93,7 @@ export default function RentalDetail() {
           <StatusBadge status={st} overdue={r.overdue} />
           {r.overdue && <span className="text-sm text-red-600">{t('Quá hạn {d}', { d: duration(Date.now() - r.endAt) })}</span>}
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div data-tour="rental-actions" className="flex flex-wrap gap-2">
           {st === 'quote' && can('rentals.create') && <Button onClick={() => void confirmQuote()}>{t('Xác nhận đặt thiết bị')}</Button>}
           {st === 'reserved' && can('rentals.handover') && <Button onClick={() => setDlg('handover')}>{t('Xuất kho, giao lắp')}</Button>}
           {st === 'active' && !r.acceptance && can('rentals.handover') && <Button onClick={() => setDlg('accept')}>{t('Nghiệm thu với khách')}</Button>}
@@ -129,7 +129,7 @@ export default function RentalDetail() {
         </div>
       </div>
 
-      <Card title={t('Sự kiện')}>
+      <Card tour="rental-event" title={t('Sự kiện')}>
         <div className="grid gap-x-6 sm:grid-cols-2 lg:grid-cols-3">
           <div>
             <div className="text-lg font-semibold">{r.event.name}</div>
@@ -192,7 +192,7 @@ export default function RentalDetail() {
           )}
           <Info label={t('Chi nhánh')}>{r.branch.name}</Info>
         </Card>
-        <Card title={t('Đối soát thiết bị')}>
+        <Card tour="rental-reconcile" title={t('Đối soát thiết bị')}>
           {rc.out === 0 ? (
             <div className="text-sm text-slate-500">{t('Chưa xuất kho')}</div>
           ) : (
@@ -213,6 +213,7 @@ export default function RentalDetail() {
       {r.note && <Alert kind="info">{r.note}</Alert>}
 
       <Card
+        tour="rental-jobs"
         title={t('Lịch giao lắp – vận hành – thu hồi')}
         actions={
           ['quote', 'reserved', 'active'].includes(st) &&
@@ -355,7 +356,7 @@ export default function RentalDetail() {
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-6">
         <MoneyBox label={t('Cọc yêu cầu')} value={r.depositRequiredMinor} />
         <MoneyBox label={t('Cọc đang giữ')} value={m.depositHeldMinor} strong={m.depositHeldMinor < r.depositRequiredMinor && ['reserved', 'active'].includes(st)} />
-        <div className="col-span-2 flex flex-wrap items-center gap-2 lg:col-span-4">
+        <div data-tour="rental-pay" className="col-span-2 flex flex-wrap items-center gap-2 lg:col-span-4">
           {!['cancelled', 'closed'].includes(st) && can('payments.collect') && (
             <>
               <Button size="sm" variant="outline" onClick={() => pay('deposit')}>
@@ -455,7 +456,7 @@ export default function RentalDetail() {
               ]}
             />
           </Card>
-          <Card title={t('Phiếu thu / chi')}>
+          <Card tour="rental-payments" title={t('Phiếu thu / chi')}>
             <Table
               rows={r.payments}
               rowKey={(p: any) => p.id}

@@ -49,6 +49,7 @@ export default function Crews() {
     <div className="space-y-4">
       <PageHeader title={t('Đội kỹ thuật & xe')}>{t('Một đội hoặc một xe không nhận hai việc trùng giờ. Phân đội, xe cho từng lịch giao lắp, vận hành, thu hồi ở màn Lịch giao lắp – thu hồi.')}</PageHeader>
       <Card
+        tour="crews-list"
         title={t('Đội kỹ thuật')}
         actions={
           writable && (
@@ -72,6 +73,7 @@ export default function Crews() {
         />
       </Card>
       <Card
+        tour="vehicles-list"
         title={t('Xe')}
         actions={
           writable && (

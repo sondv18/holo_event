@@ -193,9 +193,9 @@ export function Modal({ open, onClose, title, children, footer, size = 'md', clo
   );
 }
 
-export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+export function Card({ title, actions, children, className, tour }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string; /** Tên data-tour cho module Hướng dẫn. */ tour?: string }) {
   return (
-    <section className={cx('rounded-xl border border-slate-200 bg-white', className)}>
+    <section data-tour={tour} className={cx('rounded-xl border border-slate-200 bg-white', className)}>
       {(title || actions) && (
         <div className="flex items-center justify-between gap-2 border-b border-slate-100 px-4 py-3">
           <h3 className="font-semibold">{title}</h3>

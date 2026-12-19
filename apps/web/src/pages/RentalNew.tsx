@@ -171,7 +171,7 @@ export default function RentalNew() {
       <PageHeader title={t('Tạo báo giá sự kiện')}>
         {t('Thiết bị bị khóa từ lúc bắt đầu giao lắp tới khi thu hồi xong; tiền thuê tính theo giờ sự kiện diễn ra.')}
       </PageHeader>
-      <Card title={t('1. Sự kiện và thời gian')}>
+      <Card tour="quote-event" title={t('1. Sự kiện và thời gian')}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label={t('Tên sự kiện')} className="sm:col-span-2">
             <Input value={eventName} onChange={(e) => setEventName(e.target.value)} placeholder={t('VD: Tiệc cưới, hội nghị khách hàng')} />
@@ -233,8 +233,8 @@ export default function RentalNew() {
         </div>
       </Card>
 
-      <Card title={t('2. Chọn thiết bị')}>
-        <div className="mb-3 flex flex-wrap items-end gap-2 rounded-lg bg-slate-50 p-3">
+      <Card tour="quote-equipment" title={t('2. Chọn thiết bị')}>
+        <div data-tour="quote-package" className="mb-3 flex flex-wrap items-end gap-2 rounded-lg bg-slate-50 p-3">
           <Field label={t('Thêm theo gói')} className="min-w-64 flex-1">
             <Select value={pkgId} onChange={(e) => setPkgId(e.target.value)}>
               <option value="">{t('Chọn gói thiết bị')}</option>
@@ -396,7 +396,7 @@ export default function RentalNew() {
         </Card>
       )}
 
-      <Card title={t('3. Khách hàng')}>
+      <Card tour="quote-customer" title={t('3. Khách hàng')}>
         {customer ? (
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -438,7 +438,7 @@ export default function RentalNew() {
         )}
       </Card>
 
-      <Card title={t('4. Giao lắp, tiền cọc, giảm giá')}>
+      <Card tour="quote-deposit" title={t('4. Giao lắp, tiền cọc, giảm giá')}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           <Field label={t('Hình thức giao nhận')}>
             <Select value={deliveryMode} onChange={(e) => setDeliveryMode(e.target.value as 'pickup' | 'site')}>
@@ -496,7 +496,7 @@ export default function RentalNew() {
               <div className="text-slate-500">{t('Chọn thiết bị và khách hàng để tạo đơn.')}</div>
             )}
           </div>
-          <div className="flex gap-2">
+          <div data-tour="quote-submit" className="flex gap-2">
             <Button variant="outline" disabled={!lines.length || !customer || branchMix || !validRange} loading={busy} onClick={() => void submit(true)}>
               {t('Lưu báo giá')}
             </Button>

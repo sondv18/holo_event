@@ -31,7 +31,7 @@ export default function Reports() {
         title={t('Báo cáo')}
         actions={
           <>
-            <Button variant="outline" onClick={() => void exp('xlsx')}>
+            <Button data-tour="reports-export" variant="outline" onClick={() => void exp('xlsx')}>
               <FileSpreadsheet size={16} /> Excel
             </Button>
             <Button variant="outline" onClick={() => void exp('csv')}>
@@ -42,14 +42,14 @@ export default function Reports() {
       >
         {t('Doanh thu ghi nhận khi thu hồi đủ thiết bị: tiền thuê + vận chuyển + nhân công + phụ phí − giảm giá.')}
       </PageHeader>
-      <div className="flex flex-wrap items-center gap-3">
+      <div data-tour="reports-filter" className="flex flex-wrap items-center gap-3">
         <DateRange value={range} onChange={setRange} />
         <div className="w-56">
           <BranchSelect value={branchId} onChange={setBranchId} />
         </div>
       </div>
       {s && (
-        <div className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-4">
+        <div data-tour="reports-stats" className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-4">
           <Stat label={t('Doanh thu')} value={money(s.revenueMinor)} sub={t('{n} đơn · tiền thuê {base} · phụ phí {charges}', { n: s.rentals, base: money(s.baseMinor), charges: money(s.chargesMinor) })} />
           <Stat label={t('Giảm giá')} value={money(s.discountMinor)} />
           <Stat
@@ -60,16 +60,18 @@ export default function Reports() {
           <Stat label={t('Lợi nhuận')} value={money(s.profitMinor)} tone="green" />
         </div>
       )}
-      <Tabs
-        value={kind}
-        onChange={setKind}
-        items={[
-          { value: 'events', label: t('Lãi từng sự kiện') },
-          { value: 'assets', label: t('Hiệu quả từng tài sản') },
-          { value: 'revenue', label: t('Doanh thu theo ngày') },
-          { value: 'debts', label: t('Công nợ khách hàng') },
-        ]}
-      />
+      <div data-tour="reports-tabs">
+        <Tabs
+          value={kind}
+          onChange={setKind}
+          items={[
+            { value: 'events', label: t('Lãi từng sự kiện') },
+            { value: 'assets', label: t('Hiệu quả từng tài sản') },
+            { value: 'revenue', label: t('Doanh thu theo ngày') },
+            { value: 'debts', label: t('Công nợ khách hàng') },
+          ]}
+        />
+      </div>
       {kind === 'events' && (
         <Table
           rows={rows}

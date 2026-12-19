@@ -28,13 +28,13 @@ export default function Customers() {
         title={t('Khách hàng & công nợ')}
         actions={
           can('customers.write') && (
-            <Button onClick={() => setEdit('new')}>
+            <Button data-tour="customers-add" onClick={() => setEdit('new')}>
               <Plus size={16} /> {t('Thêm khách')}
             </Button>
           )
         }
       />
-      <div className="mb-3 flex items-center gap-3">
+      <div data-tour="customers-filter" className="mb-3 flex items-center gap-3">
         <Input
           className="w-72"
           placeholder={t('Tên, SĐT, CCCD, mã số thuế…')}

@@ -21,7 +21,7 @@ export default function AssetTypes() {
         title={t('Loại thiết bị & bảng giá')}
         actions={
           can('assets.write') && (
-            <Button onClick={() => setEdit({})}>
+            <Button data-tour="types-add" onClick={() => setEdit({})}>
               <Plus size={16} /> {t('Thêm loại thiết bị')}
             </Button>
           )
