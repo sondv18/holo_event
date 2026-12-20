@@ -9,7 +9,7 @@ import { api, errMsg } from '../lib/api.ts';
 import { toast, useApp } from '../lib/store.ts';
 import { t } from '../lib/i18n.ts';
 import { d, dt, isoDate, jobKindLabel, jobStatusLabel, money, todayIso, tz } from '../lib/format.ts';
-import { Badge, Button, Card, Field, Input, PageHeader, Select } from '../components/ui.tsx';
+import { Badge, Button, Card, Field, Input, Loading, PageHeader, Select } from '../components/ui.tsx';
 import { JobDialog } from '../components/JobDialog.tsx';
 import { ReasonDialog } from './Assets.tsx';
 
@@ -79,9 +79,12 @@ export default function Jobs() {
           </Select>
         </Field>
       </div>
-      {!days.length && <div className="text-sm text-slate-500">{t('Không có lịch việc trong khoảng này')}</div>}
+      {/* Khung data-tour luôn có (cả lúc đang tải / trống): bấm ❓ lúc nào bộ đếm bước cũng không đổi */}
+      <div data-tour="jobs-day" className="space-y-4">
+      {list.isLoading && <Loading />}
+      {!list.isLoading && !days.length && <div className="text-sm text-slate-500">{t('Không có lịch việc trong khoảng này')}</div>}
       {days.map(([day, jobs]) => (
-        <Card key={day} tour="jobs-day" title={d(jobs[0].startAt)}>
+        <Card key={day} title={d(jobs[0].startAt)}>
           <div className="divide-y divide-slate-100">
             {jobs.map((j) => (
               <div key={j.id} className="flex flex-wrap items-center gap-x-4 gap-y-1 py-2 text-sm">
@@ -128,6 +131,7 @@ export default function Jobs() {
           </div>
         </Card>
       ))}
+      </div>
       {editing && <JobDialog rental={editing.rental} job={editing.job} onClose={() => setEditing(null)} onSaved={refresh} />}
       {cancelling && (
         <ReasonDialog

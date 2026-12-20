@@ -42,7 +42,13 @@ export default function Dashboard() {
         )}
       </div>
       {q.isLoading || !d ? (
-        <Loading />
+        // Khung data-tour có ngay lúc dữ liệu đang tải: bấm ❓ lúc này không làm hướng dẫn bỏ bước
+        <div className="space-y-4">
+          <div data-tour="dash-stats">
+            <Loading />
+          </div>
+          <div data-tour="dash-lists" className="min-h-24" />
+        </div>
       ) : (
         <div className="space-y-4">
           <div data-tour="dash-stats" className="grid grid-cols-2 gap-2 lg:grid-cols-4 lg:gap-4">

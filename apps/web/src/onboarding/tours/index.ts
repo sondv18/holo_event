@@ -321,7 +321,8 @@ const jobs: TourDef = {
       side: 'top',
     },
     {
-      target: 'jobs-done',
+      // chưa có việc cần đánh dấu (hoặc đang tải) thì khoanh danh sách việc, bước không bị bỏ
+      target: ['jobs-done', 'jobs-day'],
       optional: true,
       title: 'Đánh dấu xong',
       body: 'Đội kỹ thuật bấm "Xong" khi làm xong việc, ngay trên điện thoại.',
