@@ -28,6 +28,12 @@ export interface Manifest {
 }
 
 /** Thư mục sao lưu ngoài: chế độ máy chủ dùng thư mục cố định do quản trị máy chủ gắn (EV_EXTERNAL_BACKUP_DIR). */
+/** Ngày theo giờ máy chạy phần mềm, dạng yyyymmdd (tên file nhật ký; không dùng toISOString vì đó là giờ UTC). */
+export function localDay(d = new Date()): string {
+  const p = (n: number) => String(n).padStart(2, '0');
+  return `${d.getFullYear()}${p(d.getMonth() + 1)}${p(d.getDate())}`;
+}
+
 export function externalBackupDir(ctx: AppContext): string | null {
   if (ctx.opts.server) return ctx.opts.server.externalBackupDir;
   return ctx.getSetting<string | null>('backupExternalDir', null);
