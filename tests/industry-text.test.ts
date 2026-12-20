@@ -13,7 +13,7 @@ const walk = (d: string, out: string[] = []): string[] => {
   }
   return out;
 };
-const LEFTOVER = /gầu|xi lanh|máy công trình|máy xúc|Máy móc, dụng cụ|cho thuê máy móc|'Ô tô'|Construction machinery|bucket teeth/i;
+const LEFTOVER = /SaoLuuPOS|POSBackup|màn bán hàng|gầu|xi lanh|máy công trình|máy xúc|Máy móc, dụng cụ|cho thuê máy móc|'Ô tô'|Construction machinery|bucket teeth/i;
 
 describe('không sót chữ của khuôn dựng', () => {
   it('giao diện web và từ điển', () => {

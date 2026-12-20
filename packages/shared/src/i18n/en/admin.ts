@@ -12,7 +12,6 @@ const en: Record<string, string> = {
   'Giao diện': 'Appearance',
   'Chế độ tối': 'Dark mode',
   'Giao diện ngang': 'Horizontal layout',
-  'Menu nằm ngang trên cùng thay cho cột menu bên trái, rộng chỗ hơn cho bảng và màn bán hàng (trên máy tính).': 'Menu as a bar across the top instead of the left column, giving tables and the sales screen more room (on computers).',
   'Nền tối, dịu mắt khi bán buổi tối. Hóa đơn in ra vẫn nền trắng.': 'Dark background, easier on the eyes in the evening. Printed receipts stay white.',
   'Màu chủ đạo': 'Accent color',
   'Áp dụng ngay và lưu riêng trên máy này; mỗi máy, mỗi điện thoại có thể chọn khác nhau.': 'Applied instantly and saved on this device only; each computer or phone can choose its own.',
@@ -141,7 +140,7 @@ const en: Record<string, string> = {
   'bản sao lưu mới nhất ở danh sách bên dưới để cất về máy.': 'on the latest backup in the list below to keep a copy on your computer.',
   'Sao lưu ra thư mục ngoài': 'Backup to external folder',
   'Đường dẫn thư mục (USB, ổ D:, thư mục Google Drive/OneDrive…)': 'Folder path (USB, D: drive, Google Drive/OneDrive folder…)',
-  'VD: E:\\SaoLuuPOS hoặc C:\\Users\\Ten\\OneDrive\\SaoLuuPOS': 'E.g. E:\\POSBackup or C:\\Users\\Name\\OneDrive\\POSBackup',
+  'VD: E:\\SaoLuuEvent hoặc C:\\Users\\Ten\\OneDrive\\SaoLuuEvent': 'E.g. E:\\EventBackup or C:\\Users\\Name\\OneDrive\\EventBackup',
   'Mã hóa bản sao lưu (tùy chọn)': 'Backup encryption (optional)',
   'Nếu quên mật khẩu này, sẽ KHÔNG thể khôi phục các bản sao lưu đã mã hóa. Hãy ghi lại ở nơi an toàn.':
     'If you forget this password, encrypted backups CANNOT be restored. Keep it somewhere safe.',
