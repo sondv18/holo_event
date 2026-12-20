@@ -126,6 +126,7 @@ pnpm typecheck && pnpm lint && pnpm build
 # Trên app đang chạy (Edge hoặc Chrome có sẵn trên máy; tài khoản thử, không dùng dữ liệu thật):
 EV_E2E_URL=http://127.0.0.1:47916 EV_E2E_USER=<chủ> EV_E2E_PASS=<mk> \
 EV_E2E_USER2=<kinh doanh> EV_E2E_PASS2=<mk> [EV_E2E_USER3=<kỹ thuật> EV_E2E_PASS3=<mk>] \
+[EV_E2E_USER4=<quản lý> EV_E2E_PASS4=<mk>] \
 EV_E2E_SHOTS=./tour-shots node scripts/tour-e2e.ts
 ```
 
@@ -133,7 +134,13 @@ Kịch bản e2e báo lỗi (thoát mã 1) nếu phần tử của một bước
 tour không hiện popover, còn lớp phủ sau bước cuối; với hành trình: thứ tự màn khác `journeySegments` theo quyền,
 số "Màn x/y" sai, "Trước" / "Bỏ qua" / "Tiếp tục từ chỗ dừng" / ❓ > "Từ màn này đến hết" sai. Với tour Đơn sự
 kiện, nó mở một đơn thật và báo lỗi nếu khi khung Sự kiện đã hiện mà sau 800 ms popover chưa sang bước bên trong,
-hoặc hiện ít hơn 3 bước trong đơn. Ngoài việc mở ca (nếu chưa mở) kịch bản không ghi dữ liệu.
+hoặc hiện ít hơn 3 bước trong đơn, hoặc tổng "Bước x/y" đổi khi đơn mở ra.
+
+Trình duyệt chạy tiếng Việt, giờ Việt Nam (`--lang=vi-VN`, locale `vi-VN`, `Asia/Ho_Chi_Minh`); ngày trong đơn phải ở
+dạng dd/mm/yyyy. Màn tải chậm: kịch bản làm chậm API 1500 ms rồi kiểm tra phần tử của mọi bước trên màn đã có ngay
+(nếu chỉ vẽ sau khi dữ liệu về thì bấm ❓ lúc đó engine bỏ bước, lệch bộ đếm); bước ❓ > "Từ màn này đến hết" cũng
+chạy lúc API chậm. Cách giữ: đặt `data-tour` lên khung có sẵn cả khi đang tải (Tổng quan, Cài đặt, Lịch thiết bị,
+Giao lắp, Báo cáo), bước "Đánh dấu xong" có đích dự phòng `['jobs-done', 'jobs-day']`. Ngoài việc mở ca (nếu chưa mở) kịch bản không ghi dữ liệu.
 
 ## Khác khuôn POS (để ý khi chép tiếp)
 

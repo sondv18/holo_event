@@ -5,15 +5,17 @@
 //  3) Hành trình liền mạch: chạy trọn từ đầu (trang Hướng dẫn > Xem toàn bộ), kiểm tra thứ tự màn, nút "Tiếp: <màn> →",
 //     "Trước" quay về màn trước; dừng giữa chừng rồi "Tiếp tục từ chỗ dừng"; bấm ❓ > "Từ màn này đến hết" ở màn giữa.
 // Chạy trên máy tính (1366x800) và điện thoại (390x844). Không ghi gì vào dữ liệu ngoài việc mở ca nếu chưa mở.
-// Thêm: tour Đơn sự kiện mở một đơn thật ở danh sách, popover phải sang bước bên trong chi tiết đơn.
+// Thêm: tour Đơn sự kiện mở một đơn thật ở danh sách, popover phải sang bước bên trong chi tiết đơn; tổng "Bước x/y" không đổi.
+// Màn tải chậm: làm chậm API 1500 ms, phần tử data-tour của mọi bước (kể cả bước có điều kiện) phải có ngay lúc vào màn.
+// Trình duyệt chạy tiếng Việt, giờ Việt Nam (--lang=vi-VN, locale vi-VN, Asia/Ho_Chi_Minh).
 //
 // Cách chạy (Node 26 chạy thẳng file .ts):
 //   EV_E2E_URL=http://127.0.0.1:47916 EV_E2E_USER=chu EV_E2E_PASS=... \
-//   [EV_E2E_USER2=kinhdoanh EV_E2E_PASS2=...] [EV_E2E_USER3=kythuat EV_E2E_PASS3=...] [EV_E2E_SHOTS=thu-muc-anh] [EV_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
+//   [EV_E2E_USER2=kinhdoanh EV_E2E_PASS2=...] [EV_E2E_USER3=kythuat EV_E2E_PASS3=...] [EV_E2E_USER4=quanly EV_E2E_PASS4=...] [EV_E2E_SHOTS=thu-muc-anh] [EV_E2E_BROWSER=msedge|chrome|<đường dẫn exe>] \
 //   node scripts/tour-e2e.ts
 import fs from 'node:fs';
 import path from 'node:path';
-import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { chromium, type Browser, type BrowserContext, type Page, type Route } from 'playwright-core';
 import { FULL_JOURNEY, TOURS } from '../apps/web/src/onboarding/tours/index.ts';
 import { journeySegments, stepsForDevice, visibleTours } from '../apps/web/src/onboarding/registry.ts';
 
@@ -23,6 +25,7 @@ const accounts = [
   { user: process.env.EV_E2E_USER, pass: process.env.EV_E2E_PASS },
   { user: process.env.EV_E2E_USER2, pass: process.env.EV_E2E_PASS2 },
   { user: process.env.EV_E2E_USER3, pass: process.env.EV_E2E_PASS3 },
+  { user: process.env.EV_E2E_USER4, pass: process.env.EV_E2E_PASS4 },
 ].filter((a): a is { user: string; pass: string } => !!a.user && !!a.pass);
 if (!accounts.length) {
   console.error('Cần EV_E2E_USER và EV_E2E_PASS (tài khoản thử).');
@@ -40,8 +43,8 @@ const sel = (n: string) => `[data-tour="${n}"]`;
 
 async function launch(): Promise<Browser> {
   const b = process.env.EV_E2E_BROWSER ?? 'msedge';
-  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true });
-  return chromium.launch({ executablePath: b, headless: true });
+  if (b === 'msedge' || b === 'chrome') return chromium.launch({ channel: b, headless: true, args: ['--lang=vi-VN'] });
+  return chromium.launch({ executablePath: b, headless: true, args: ['--lang=vi-VN'] });
 }
 
 async function visible(page: Page, names: string[], timeout: number): Promise<boolean> {
@@ -102,6 +105,49 @@ async function checkSelectors(page: Page, label: string, viewer: { role: string;
       if (!ok && !s.optional) errors.push(msg);
       else if (!ok) warn.push(msg + ' (bước có điều kiện, bỏ qua)');
     }
+  }
+}
+
+/** API chậm (máy yếu, mạng LAN): trừ /me (khung app cần để vẽ), mọi gọi /api/ chờ 1500 ms. */
+const SLOW_API = /\/api\/v1\/(?!me(\?|$)|auth\/)/;
+const slow = async (route: Route) => {
+  await new Promise((r) => setTimeout(r, 1500));
+  await route.continue().catch(() => undefined);
+};
+
+/**
+ * Bấm ❓ khi màn còn đang tải: bước nào có phần tử data-tour chỉ vẽ sau khi dữ liệu về thì engine bỏ bước đó, bộ đếm
+ * "Bước x/y" lệch và nút "Xong" hiện sớm. Phần tử của bước trên màn (trừ bước trong bản ghi sau advanceWhen) phải có
+ * ngay khi khung màn hiện, lúc API chưa trả.
+ */
+async function checkLoadingAnchors(page: Page, label: string, viewer: { role: string; permissions: string[] }, desktop: boolean) {
+  for (const tour of visibleTours(TOURS, viewer)) {
+    const route = tour.routes?.[0] ?? '/';
+    const groups: string[][] = [];
+    let inRecord = false;
+    for (const s of stepsForDevice(tour, desktop)) {
+      if (s.route && s.route !== route) break;
+      // onb-checklist: thẻ việc cần làm của lõi chung (như HOLO POS) chỉ hiện khi đã có số liệu, không xét ở đây
+      if (!inRecord && s.target && s.target !== 'onb-checklist') groups.push(Array.isArray(s.target) ? s.target : [s.target]);
+      if (s.advanceWhen) inRecord = true;
+    }
+    if (!groups.length) continue;
+    // một bước "có" khi ít nhất một phần tử của nó có (bước có nhiều đích dự phòng)
+    const present = () => page.evaluate((gs) => gs.map((g) => g.some((n) => !!document.querySelector(`[data-tour="${n}"]`))), groups);
+    await page.route(SLOW_API, slow);
+    await page.goto(BASE + route);
+    // chờ mã của màn tải xong (trang tải lười) tới khi trong <main> có phần tử của tour (thanh menu, nút ❓ thuộc khung app
+    // nên có sẵn từ trước), lúc API vẫn đang chậm
+    await page
+      .waitForFunction((gs) => gs.flat().some((n) => !!document.querySelector(`main [data-tour="${n}"]`)), groups, { timeout: 8000 })
+      .catch(() => {});
+    const early = await present();
+    await page.unroute(SLOW_API, slow);
+    await page.waitForLoadState('networkidle').catch(() => {});
+    await page.waitForTimeout(400);
+    const late = await present();
+    const missing = groups.filter((_, k) => late[k] && !early[k]).map((g) => g.map(sel).join(' | '));
+    if (missing.length) errors.push(`[${label}] tour "${tour.id}" lúc màn đang tải chưa có ${missing.join(', ')} (bấm ❓ lúc này sẽ bỏ bước, lệch bộ đếm)`);
   }
 }
 
@@ -260,8 +306,9 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
     }
   }
 
-  // 3) ❓ ở màn giữa > "Từ màn này đến hết"
+  // 3) ❓ ở màn giữa > "Từ màn này đến hết", bấm ngay lúc dữ liệu màn còn đang tải (API chậm)
   const mid = segs[Math.min(ids.length - 1, Math.max(1, Math.floor(ids.length / 2)))]!;
+  await page.route(SLOW_API, slow);
   await page.goto(BASE + (mid.routes?.[0] ?? '/'));
   const help = page.locator('[data-tour="onb-help"]:visible').first();
   await help.waitFor({ state: 'visible', timeout: 8000 }).catch(() => errors.push(`[${label}] không thấy nút ❓ trên ${mid.routes?.[0]}`));
@@ -273,6 +320,7 @@ async function runJourney(page: Page, label: string, viewer: { role: string; per
     await fromHere.click();
     await driveJourney(page, label, `tu-man-${mid.id}`, ids.slice(ids.indexOf(mid.id)), ids.length);
   }
+  await page.unroute(SLOW_API, slow);
 }
 
 /**
@@ -288,6 +336,8 @@ async function runRentalInOrder(page: Page, label: string, viewer: { role: strin
   await clickAndWaitChange(page, '.driver-popover-next-btn', 'rental:0');
   p = await readPop(page);
   if (p?.step !== 'rental:1') return void errors.push(`[${label}] rental: không tới bước "Mở một đơn" (${p?.step})`);
+  const totalOf = (s?: string) => /(?:Bước|Step) \d+\/(\d+)/.exec(s ?? '')?.[1];
+  const totalBefore = totalOf(p.progress);
   // Máy tính: bảng (tbody tr); điện thoại: thẻ (Table của app vẽ danh sách thẻ dưới lg)
   const rows = page.locator(`${sel('rentals-list')} tbody tr:visible, ${sel('rentals-list')} .space-y-2 > div:visible`);
   if (!(await rows.count())) return void warn.push(`[${label}] rental: danh sách đơn trống, không thử được phần trong đơn`);
@@ -301,6 +351,10 @@ async function runRentalInOrder(page: Page, label: string, viewer: { role: strin
     }, null, { timeout: 800 })
     .then(() => true, () => false);
   if (!moved) return void errors.push(`[${label}] rental: đã mở đơn nhưng popover không sang bước bên trong (vẫn ${(await readPop(page, 500))?.step})`);
+  const totalAfter = totalOf((await readPop(page, 1000))?.progress);
+  if (totalBefore !== totalAfter) errors.push(`[${label}] rental: tổng "Bước x/y" đổi khi mở đơn (${totalBefore} → ${totalAfter})`);
+  const evText = (await page.locator(sel('rental-event')).first().textContent()) ?? '';
+  if (!/\b\d{2}\/\d{2}\/\d{4}\b/.test(evText)) errors.push(`[${label}] rental: ngày trong đơn không ở dạng dd/mm/yyyy`);
   const steps = TOURS.find((t) => t.id === 'rental')!.steps;
   const seen: string[] = [];
   for (let n = 0; n < 12; n++) {
@@ -327,7 +381,7 @@ try {
   if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
   for (const acc of accounts) {
     for (const vp of VIEWPORTS) {
-      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN' });
+      const ctx = await browser.newContext({ ...vp.opts, locale: 'vi-VN', timezoneId: 'Asia/Ho_Chi_Minh' });
       const me = await login(ctx, acc.user, acc.pass);
       await quietOnboarding(ctx, me.store.id, me.user.id);
       const page = await ctx.newPage();
@@ -335,6 +389,7 @@ try {
       const label = `${me.user.role}-${vp.name}`;
       console.log(`Kiểm tra ${label}`);
       await checkSelectors(page, label, me, vp.desktop);
+      await checkLoadingAnchors(page, label, me, vp.desktop);
       await runTours(page, label, me);
       await runRentalInOrder(page, label, me);
       await runJourney(page, label, me, vp.desktop);
