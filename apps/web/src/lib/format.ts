@@ -16,6 +16,7 @@ import {
   ROLE_NAMES,
   formatMoney,
   formatQty,
+  noNegZero,
   formatDateTime,
   formatDate,
 } from '@event/shared';
@@ -57,11 +58,11 @@ export const paymentKindLabel = (s: string): string => t((PAYMENT_KIND_LABELS as
 export const collateralLabel = (s: string): string => t((COLLATERAL_KIND_LABELS as Record<string, string>)[s] ?? s);
 export const jobKindLabel = (s: string): string => t((JOB_KIND_LABELS as Record<string, string>)[s] ?? s);
 export const jobStatusLabel = (s: string): string => t((JOB_STATUS_LABELS as Record<string, string>)[s] ?? s);
-export const pct = (bp: number) => `${(bp / 100).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
+export const pct = (bp: number) => `${noNegZero(Math.round(bp / 10) / 10).toLocaleString('vi-VN', { maximumFractionDigits: 1 })}%`;
 /** Giờ máy (đồng hồ hoạt động). */
-export const meter = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${v.toLocaleString('vi-VN')} ${t('giờ máy')}`);
+export const meter = (v: number | null | undefined) => (v === null || v === undefined ? '—' : `${noNegZero(v).toLocaleString('vi-VN')} ${t('giờ máy')}`);
 /** Số lượng kèm đơn vị tính: 120 bộ. */
-export const units = (n: number, unit: string) => `${n.toLocaleString('vi-VN')} ${unit}`;
+export const units = (n: number, unit: string) => `${noNegZero(n).toLocaleString('vi-VN')} ${unit}`;
 /** Thời lượng ngắn gọn: 2 ngày 3 giờ. */
 export function duration(ms: number): string {
   const h = Math.max(0, Math.round(ms / 3_600_000));

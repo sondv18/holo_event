@@ -161,16 +161,18 @@ export function computeOrder(lines: PricedLine[], orderDiscountMinor: number): C
 }
 
 const vnd = new Intl.NumberFormat('vi-VN');
+/** -0 (vd. 0 nhân số âm, làm tròn số âm rất nhỏ) về 0 để không hiện "-0". */
+export const noNegZero = (n: number): number => (n === 0 ? 0 : n);
 export function formatMoney(minor: number): string {
-  return `${vnd.format(minor)} ₫`;
+  return `${vnd.format(noNegZero(Math.round(minor)))} ₫`;
 }
 export function formatNumber(n: number): string {
-  return vnd.format(n);
+  return vnd.format(noNegZero(n));
 }
 
 /** 1500 -> "1,5"; 3000 -> "3" */
 export function formatQty(qtyMilli: number): string {
-  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 }).format(qtyMilli / QTY_SCALE);
+  return new Intl.NumberFormat('vi-VN', { maximumFractionDigits: 3 }).format(noNegZero(Math.round(qtyMilli) / QTY_SCALE));
 }
 
 /** "1,5" | "1.5" | "2" -> milli. Trả null nếu không hợp lệ hoặc quá 3 chữ số thập phân. */
