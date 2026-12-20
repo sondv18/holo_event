@@ -115,7 +115,7 @@ export function InspectionForm({
         </Field>
       )}
       <Field label={t('Tình trạng thiết bị, hư hỏng')} className="sm:col-span-2">
-        <Textarea rows={2} value={value.condition} placeholder={t('Ví dụ: xích gầu mòn, rò dầu nhẹ ở xi lanh tay gầu')} onChange={(e) => set({ condition: e.target.value })} />
+        <Textarea rows={2} value={value.condition} placeholder={t('Ví dụ: loa rè nhẹ, vỏ đèn trầy, thiếu 1 dây tín hiệu')} onChange={(e) => set({ condition: e.target.value })} />
       </Field>
       <Field label={t('Ảnh thiết bị (tối đa 8 ảnh)')} className="sm:col-span-2">
         <div className="flex flex-wrap gap-2">

@@ -233,7 +233,7 @@ function TypeForm({ type, onClose }: { type: any | null; onClose: () => void }) 
           <Input inputMode="numeric" value={life} onChange={digits(setLife)} />
         </Field>
         <Field label={t('Phụ kiện kèm theo (cách nhau dấu phẩy)')} className="sm:col-span-2 lg:col-span-3">
-          <Input value={accessories} placeholder="Chìa khóa, Gầu 30 cm, Sổ tay vận hành" onChange={(e) => setAccessories(e.target.value)} />
+          <Input value={accessories} placeholder="Dây nguồn, Dây tín hiệu, Túi đựng" onChange={(e) => setAccessories(e.target.value)} />
         </Field>
         <div className="space-y-2 sm:col-span-2 lg:col-span-3">
           <Checkbox checked={inspection} onChange={setInspection} label={t('Bắt buộc kiểm định an toàn còn hạn khi giao')} />

@@ -16,7 +16,7 @@ using System.Windows.Forms;
 
 [assembly: AssemblyTitle("HOLO Event")]
 [assembly: AssemblyProduct("HOLO Event")]
-[assembly: AssemblyDescription("Phan mem ban hang cuc bo - GPL-3.0-or-later")]
+[assembly: AssemblyDescription("Phan mem quan ly cho thue thiet bi su kien - GPL-3.0-or-later")]
 [assembly: AssemblyCopyright("HOLO Event contributors - GPL-3.0-or-later")]
 [assembly: AssemblyVersion("0.1.1.0")]
 [assembly: AssemblyFileVersion("0.1.1.0")]
