@@ -406,6 +406,43 @@ const rental: TourDef = {
   ],
 };
 
+const maintenance: TourDef = {
+  id: 'maintenance',
+  title: 'Bảo dưỡng và sửa chữa',
+  screen: 'Bảo dưỡng & sửa chữa',
+  summary: 'Lập phiếu bảo dưỡng, sửa chữa, kiểm định; thiết bị đang làm bị khóa lịch; phiếu định kỳ tự lập khi đến hạn.',
+  routes: ['/maintenance'],
+  perms: ['maintenance.read'],
+  steps: [
+    {
+      target: 'maint-add',
+      route: '/maintenance',
+      optional: true, // chỉ hiện với tài khoản được ghi phiếu bảo dưỡng
+      title: 'Lập phiếu',
+      body: 'Chọn thiết bị (hàng số lượng thì nhập số đơn vị đưa đi sửa), loại việc, thời gian bắt đầu và dự kiến xong, thợ và chi phí dự kiến. Khoảng thời gian này được giữ trên lịch nên không ai đặt trùng được.',
+      side: 'bottom',
+    },
+    {
+      target: 'maint-filter',
+      route: '/maintenance',
+      title: 'Lọc phiếu',
+      body: 'Mặc định chỉ hiện phiếu chưa xong. Lọc theo trạng thái hoặc loại phiếu: định kỳ, sửa chữa, kiểm định, bảo trì tại sự kiện.',
+      side: 'bottom',
+    },
+    {
+      target: 'maint-list',
+      optional: true, // chỉ có khi đã có phiếu
+      title: 'Theo dõi phiếu',
+      body: 'Phiếu ghi tự động là do máy đến hạn theo giờ máy hoặc ngày; phiếu bảo trì tại sự kiện có mã đơn để mở lại đơn. Bấm Bắt đầu khi đưa máy đi làm: thiết bị bị khóa, không đặt hay giao được. Không làm nữa thì Hủy kèm lý do.',
+      side: 'top',
+    },
+    {
+      title: 'Hoàn tất phiếu',
+      body: 'Làm xong bấm Hoàn tất, nhập tiền công, phụ tùng, giờ máy lúc xong và số hỏng không sửa được. Thiết bị sẵn sàng cho thuê lại; chi phí bảo dưỡng được trừ khi tính lãi trong Báo cáo.',
+    },
+  ],
+};
+
 const reports: TourDef = {
   id: 'reports',
   title: 'Báo cáo',
@@ -443,18 +480,18 @@ const reports: TourDef = {
   ],
 };
 
-export const TOURS: TourDef[] = [welcome, storeInfo, assetTypes, assets, packages, crews, customers, calendar, shifts, quote, jobs, rental, reports];
+export const TOURS: TourDef[] = [welcome, storeInfo, assetTypes, assets, packages, crews, customers, calendar, shifts, quote, jobs, rental, maintenance, reports];
 
 /**
  * Hành trình đầy đủ theo thứ tự nghiệp vụ cho thuê thiết bị sự kiện: cài đặt → bảng giá, thiết bị, gói, đội & xe →
- * khách → lịch → mở ca, báo giá & cọc → giao lắp → thu hồi, thanh toán → báo cáo.
- * Màn người dùng không có quyền thì tự bỏ qua (kỹ thuật: Tổng quan → Thiết bị → Gói → Đội & xe → Lịch → Giao lắp → Đơn).
+ * khách → lịch → mở ca, báo giá & cọc → giao lắp → thu hồi, thanh toán → bảo dưỡng → báo cáo.
+ * Màn người dùng không có quyền thì tự bỏ qua (kỹ thuật: Tổng quan → Thiết bị → Gói → Đội & xe → Lịch → Giao lắp → Đơn → Bảo dưỡng).
  */
 export const FULL_JOURNEY: JourneyDef = {
   id: 'journey-full',
   title: 'Hướng dẫn đầy đủ',
   summary: 'Đi lần lượt qua các màn chính, từ chuẩn bị kho thiết bị tới báo giá, giao lắp, thu hồi, thanh toán và báo cáo.',
-  tourIds: ['welcome', 'store-info', 'asset-types', 'assets', 'packages', 'crews', 'customers', 'calendar', 'shifts', 'quote', 'jobs', 'rental', 'reports'],
+  tourIds: ['welcome', 'store-info', 'asset-types', 'assets', 'packages', 'crews', 'customers', 'calendar', 'shifts', 'quote', 'jobs', 'rental', 'maintenance', 'reports'],
   autoStartRoles: ['admin'],
 };
 export const JOURNEYS: JourneyDef[] = [FULL_JOURNEY];

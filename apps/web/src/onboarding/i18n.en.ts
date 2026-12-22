@@ -191,6 +191,23 @@ const en: Record<string, string> = {
   'Phiếu thu / chi': 'Receipts and payouts',
   'Mọi khoản cọc, thanh toán, hoàn tiền của đơn. Đơn đã đóng chỉ điều chỉnh bằng chứng từ.':
     'Every deposit, payment and refund on the order. Closed orders can only be adjusted with a document.',
+  // Tour: Bảo dưỡng & sửa chữa
+  'Bảo dưỡng và sửa chữa': 'Maintenance and repairs',
+  'Bảo dưỡng & sửa chữa': 'Maintenance & repairs',
+  'Lập phiếu bảo dưỡng, sửa chữa, kiểm định; thiết bị đang làm bị khóa lịch; phiếu định kỳ tự lập khi đến hạn.':
+    'Create maintenance, repair and inspection work orders; equipment in the workshop is blocked on the calendar; routine work orders are created automatically when due.',
+  'Lập phiếu': 'New work order',
+  'Chọn thiết bị (hàng số lượng thì nhập số đơn vị đưa đi sửa), loại việc, thời gian bắt đầu và dự kiến xong, thợ và chi phí dự kiến. Khoảng thời gian này được giữ trên lịch nên không ai đặt trùng được.':
+    'Pick the equipment (for quantity items, enter how many units go in), the type of work, start and expected finish, the technician and the estimated cost. That time is held on the calendar so nobody can book over it.',
+  'Lọc phiếu': 'Filter work orders',
+  'Mặc định chỉ hiện phiếu chưa xong. Lọc theo trạng thái hoặc loại phiếu: định kỳ, sửa chữa, kiểm định, bảo trì tại sự kiện.':
+    'By default only unfinished work orders show. Filter by status or type: routine, repair, inspection, on-site at an event.',
+  'Theo dõi phiếu': 'Track work orders',
+  'Phiếu ghi tự động là do máy đến hạn theo giờ máy hoặc ngày; phiếu bảo trì tại sự kiện có mã đơn để mở lại đơn. Bấm Bắt đầu khi đưa máy đi làm: thiết bị bị khóa, không đặt hay giao được. Không làm nữa thì Hủy kèm lý do.':
+    'Work orders marked automatic were created because the equipment reached its due hours or date; on-site work orders carry the rental code so you can reopen the rental. Click Start when the equipment goes in: it is locked and cannot be booked or delivered. Cancel one you no longer need, with a reason.',
+  'Hoàn tất phiếu': 'Complete the work order',
+  'Làm xong bấm Hoàn tất, nhập tiền công, phụ tùng, giờ máy lúc xong và số hỏng không sửa được. Thiết bị sẵn sàng cho thuê lại; chi phí bảo dưỡng được trừ khi tính lãi trong Báo cáo.':
+    'When done, click Complete and enter labour, parts, the hour meter reading and any units that could not be repaired. The equipment is available again; maintenance costs are deducted when Reports calculate profit.',
   // Tour: Báo cáo
   'Báo cáo': 'Reports',
   'Lãi từng sự kiện, hiệu quả thiết bị, doanh thu, công nợ; xuất Excel.': 'Profit per event, equipment performance, revenue, debt; Excel export.',

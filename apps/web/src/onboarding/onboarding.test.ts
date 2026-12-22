@@ -110,8 +110,8 @@ describe('Registry: lọc theo vai trò / quyền / màn', () => {
   const ids = (v: Viewer) => visibleTours(TOURS, v).map((t) => t.id);
 
   it('nhân viên kinh doanh, kỹ thuật chỉ thấy tour màn mình được dùng', () => {
-    expect(ids(viewer('agent'))).toEqual(['welcome', 'assets', 'packages', 'crews', 'customers', 'calendar', 'shifts', 'quote', 'jobs', 'rental']);
-    expect(ids(viewer('technician'))).toEqual(['welcome', 'assets', 'packages', 'crews', 'calendar', 'jobs', 'rental']);
+    expect(ids(viewer('agent'))).toEqual(['welcome', 'assets', 'packages', 'crews', 'customers', 'calendar', 'shifts', 'quote', 'jobs', 'rental', 'maintenance']);
+    expect(ids(viewer('technician'))).toEqual(['welcome', 'assets', 'packages', 'crews', 'calendar', 'jobs', 'rental', 'maintenance']);
   });
   it('quản lý không thấy tour cần quyền cài đặt', () => {
     const m = ids(viewer('manager'));
@@ -162,10 +162,10 @@ describe('Hành trình liền mạch qua nhiều màn', () => {
   const tour = (id: string) => TOURS.find((x) => x.id === id)!;
 
   it('thứ tự nghiệp vụ; màn không có quyền bị bỏ qua', () => {
-    expect(ids(viewer('admin'))).toEqual(['welcome', 'store-info', 'asset-types', 'assets', 'packages', 'crews', 'customers', 'calendar', 'shifts', 'quote', 'jobs', 'rental', 'reports']);
-    expect(ids(viewer('manager'))).toEqual(['welcome', 'asset-types', 'assets', 'packages', 'crews', 'customers', 'calendar', 'shifts', 'quote', 'jobs', 'rental', 'reports']);
-    expect(ids(viewer('agent'))).toEqual(['welcome', 'assets', 'packages', 'crews', 'customers', 'calendar', 'shifts', 'quote', 'jobs', 'rental']);
-    expect(ids(viewer('technician'))).toEqual(['welcome', 'assets', 'packages', 'crews', 'calendar', 'jobs', 'rental']);
+    expect(ids(viewer('admin'))).toEqual(['welcome', 'store-info', 'asset-types', 'assets', 'packages', 'crews', 'customers', 'calendar', 'shifts', 'quote', 'jobs', 'rental', 'maintenance', 'reports']);
+    expect(ids(viewer('manager'))).toEqual(['welcome', 'asset-types', 'assets', 'packages', 'crews', 'customers', 'calendar', 'shifts', 'quote', 'jobs', 'rental', 'maintenance', 'reports']);
+    expect(ids(viewer('agent'))).toEqual(['welcome', 'assets', 'packages', 'crews', 'customers', 'calendar', 'shifts', 'quote', 'jobs', 'rental', 'maintenance']);
+    expect(ids(viewer('technician'))).toEqual(['welcome', 'assets', 'packages', 'crews', 'calendar', 'jobs', 'rental', 'maintenance']);
     expect(journeySegments({ id: 'x', title: '', summary: '', tourIds: ['khong-co', 'jobs'] }, TOURS, viewer('technician')).map((x) => x.id)).toEqual(['jobs']);
   });
 
@@ -185,7 +185,8 @@ describe('Hành trình liền mạch qua nhiều màn', () => {
     expect(segmentForRoute(segs, '/assets')).toBe(3);
     expect(segmentForRoute(segs, '/rentals/new')).toBe(9); // báo giá đứng trước màn Đơn sự kiện
     expect(segmentForRoute(segs, '/rentals/abc')).toBe(11); // chi tiết đơn thuộc màn Đơn sự kiện (khớp tiền tố)
-    expect(segmentForRoute(segs, '/reports')).toBe(12);
+    expect(segmentForRoute(segs, '/maintenance')).toBe(12);
+    expect(segmentForRoute(segs, '/reports')).toBe(13);
     expect(segmentForRoute(segs, '/guide')).toBe(-1);
     const rental = tour('rental');
     const steps = stepsForDevice(rental, true);

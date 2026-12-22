@@ -54,7 +54,7 @@ export default function Maintenance() {
         title={t('Bảo dưỡng & sửa chữa')}
         actions={
           can('maintenance.write') && (
-            <Button onClick={() => setCreating(true)}>
+            <Button data-tour="maint-add" onClick={() => setCreating(true)}>
               <Plus size={16} /> {t('Lập phiếu')}
             </Button>
           )
@@ -62,7 +62,7 @@ export default function Maintenance() {
       >
         {t('Thiết bị đang bảo dưỡng / sửa bị khóa lịch, không đặt hay giao được cho khách. Máy đến hạn bảo dưỡng theo giờ máy hoặc ngày được tự lập phiếu.')}
       </PageHeader>
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-2" data-tour="maint-filter">
         <div className="w-56">
           <Select value={status} onChange={(e) => setStatus(e.target.value)}>
             <option value="planned,in_progress">{t('Chưa xong')}</option>
@@ -83,89 +83,91 @@ export default function Maintenance() {
         </div>
       </div>
       {sel && <Alert kind="info">{t('Đang xem phiếu {code}', { code: sel.code })}</Alert>}
-      <Table
-        rows={list.data ?? []}
-        rowKey={(r) => r.id}
-        onRow={(r) => setSp({ id: r.id })}
-        columns={[
-          { key: 'c', header: t('Mã phiếu'), render: (r) => <span className={r.id === openId ? 'font-mono font-bold text-brand-700' : 'font-mono'}>{r.code}</span> },
-          {
-            key: 'x',
-            header: t('Thiết bị'),
-            render: (r) => (
-              <div>
-                <div className="font-mono font-semibold">
-                  {r.serial ?? r.assetCode}
-                  {r.tracking === 'bulk' && <span className="font-sans font-normal"> × {units(r.qty, r.unit)}</span>}
-                </div>
-                <div className="text-xs text-slate-500">{r.typeName}</div>
-              </div>
-            ),
-          },
-          {
-            key: 't',
-            header: t('Nội dung'),
-            render: (r) => (
-              <div>
-                <div>{r.title}</div>
-                <div className="text-xs text-slate-500">
-                  {maintKindLabel(r.kind)}
-                  {r.auto ? ` · ${t('tự động')}` : ''}
-                  {r.vendor ? ` · ${r.vendor}` : ''}
-                  {r.rentalCode && (
-                    <>
-                      {' · '}
-                      <Link className="underline" to={`/rentals/${r.rentalId}`} onClick={(e) => e.stopPropagation()}>
-                        {r.rentalCode}
-                      </Link>
-                    </>
-                  )}
-                </div>
-              </div>
-            ),
-          },
-          { key: 's', header: t('Thời gian'), render: (r) => (r.kind === 'onsite' ? dt(r.doneAt) : `${dt(r.startAt)} → ${dt(r.endAt)}`) },
-          {
-            key: 'm',
-            header: t('Chi phí'),
-            align: 'right',
-            render: (r) =>
-              r.status === 'done' ? (
+      <div data-tour="maint-list">
+        <Table
+          rows={list.data ?? []}
+          rowKey={(r) => r.id}
+          onRow={(r) => setSp({ id: r.id })}
+          columns={[
+            { key: 'c', header: t('Mã phiếu'), render: (r) => <span className={r.id === openId ? 'font-mono font-bold text-brand-700' : 'font-mono'}>{r.code}</span> },
+            {
+              key: 'x',
+              header: t('Thiết bị'),
+              render: (r) => (
                 <div>
-                  {money(r.costMinor)}
-                  {(r.laborCostMinor > 0 || r.partsCostMinor > 0) && (
-                    <div className="text-xs text-slate-500">
-                      {t('công {a} · phụ tùng {b}', { a: money(r.laborCostMinor), b: money(r.partsCostMinor) })}
-                    </div>
-                  )}
+                  <div className="font-mono font-semibold">
+                    {r.serial ?? r.assetCode}
+                    {r.tracking === 'bulk' && <span className="font-sans font-normal"> × {units(r.qty, r.unit)}</span>}
+                  </div>
+                  <div className="text-xs text-slate-500">{r.typeName}</div>
                 </div>
-              ) : (
-                `~${money(r.estimatedCostMinor)}`
               ),
-          },
-          { key: 'st', header: t('Trạng thái'), render: (r) => <Badge color={STATUS[r.status]?.[1] ?? 'slate'}>{t(STATUS[r.status]?.[0] ?? r.status)}</Badge> },
-          {
-            key: 'a',
-            header: '',
-            render: (r) =>
-              can('maintenance.write') && ['planned', 'in_progress'].includes(r.status) ? (
-                <span className="flex gap-1" onClick={(e) => e.stopPropagation()}>
-                  {r.status === 'planned' && (
-                    <Button size="sm" variant="outline" onClick={() => void start(r)}>
-                      {t('Bắt đầu')}
+            },
+            {
+              key: 't',
+              header: t('Nội dung'),
+              render: (r) => (
+                <div>
+                  <div>{r.title}</div>
+                  <div className="text-xs text-slate-500">
+                    {maintKindLabel(r.kind)}
+                    {r.auto ? ` · ${t('tự động')}` : ''}
+                    {r.vendor ? ` · ${r.vendor}` : ''}
+                    {r.rentalCode && (
+                      <>
+                        {' · '}
+                        <Link className="underline" to={`/rentals/${r.rentalId}`} onClick={(e) => e.stopPropagation()}>
+                          {r.rentalCode}
+                        </Link>
+                      </>
+                    )}
+                  </div>
+                </div>
+              ),
+            },
+            { key: 's', header: t('Thời gian'), render: (r) => (r.kind === 'onsite' ? dt(r.doneAt) : `${dt(r.startAt)} → ${dt(r.endAt)}`) },
+            {
+              key: 'm',
+              header: t('Chi phí'),
+              align: 'right',
+              render: (r) =>
+                r.status === 'done' ? (
+                  <div>
+                    {money(r.costMinor)}
+                    {(r.laborCostMinor > 0 || r.partsCostMinor > 0) && (
+                      <div className="text-xs text-slate-500">
+                        {t('công {a} · phụ tùng {b}', { a: money(r.laborCostMinor), b: money(r.partsCostMinor) })}
+                      </div>
+                    )}
+                  </div>
+                ) : (
+                  `~${money(r.estimatedCostMinor)}`
+                ),
+            },
+            { key: 'st', header: t('Trạng thái'), render: (r) => <Badge color={STATUS[r.status]?.[1] ?? 'slate'}>{t(STATUS[r.status]?.[0] ?? r.status)}</Badge> },
+            {
+              key: 'a',
+              header: '',
+              render: (r) =>
+                can('maintenance.write') && ['planned', 'in_progress'].includes(r.status) ? (
+                  <span className="flex gap-1" onClick={(e) => e.stopPropagation()}>
+                    {r.status === 'planned' && (
+                      <Button size="sm" variant="outline" onClick={() => void start(r)}>
+                        {t('Bắt đầu')}
+                      </Button>
+                    )}
+                    <Button size="sm" onClick={() => setCompleting(r)}>
+                      {t('Hoàn tất')}
                     </Button>
-                  )}
-                  <Button size="sm" onClick={() => setCompleting(r)}>
-                    {t('Hoàn tất')}
-                  </Button>
-                  <Button size="sm" variant="ghost" onClick={() => setCancelling(r)}>
-                    {t('Hủy')}
-                  </Button>
-                </span>
-              ) : null,
-          },
-        ]}
-      />
+                    <Button size="sm" variant="ghost" onClick={() => setCancelling(r)}>
+                      {t('Hủy')}
+                    </Button>
+                  </span>
+                ) : null,
+            },
+          ]}
+        />
+      </div>
       {creating && <CreateForm onClose={() => setCreating(false)} onDone={refresh} />}
       {completing && <CompleteForm m={completing} onClose={() => setCompleting(null)} onDone={refresh} />}
       {cancelling && (
