@@ -7,6 +7,7 @@ import {
   lateFee,
   normalizeSearch,
   eventWindowProblem,
+  formatMoney,
   reconcile,
   rentalMoney,
   rentalPrice,
@@ -840,7 +841,7 @@ export function handoverChecks(ctx: AppContext, actor: Actor, id: string) {
   if (c.blacklisted) problems.push('Khách trong danh sách hạn chế');
   if (!c.idNo && !c.taxCode) problems.push('Khách chưa có số CCCD / mã số thuế');
   const m = moneyOf(ctx, r);
-  if (m.depositHeldMinor < r.deposit_required_minor) problems.push(`Chưa thu đủ cọc (còn thiếu ${r.deposit_required_minor - m.depositHeldMinor})`);
+  if (m.depositHeldMinor < r.deposit_required_minor) problems.push(`Chưa thu đủ cọc (còn thiếu ${formatMoney(r.deposit_required_minor - m.depositHeldMinor)})`);
   return { problems, blocking, depositShortMinor: Math.max(0, r.deposit_required_minor - m.depositHeldMinor) };
 }
 
@@ -1127,7 +1128,7 @@ export function addCharge(ctx: AppContext, actor: Actor, id: string, input: z.in
     const m = moneyOf(ctx, r);
     if (m.totalMinor + input.amountMinor < 0) throw badRequest('Tổng tiền đơn không được âm');
     const cid = addChargeRow(ctx, actor, id, input.kind, input.description, input.amountMinor, false, input.reason ?? null);
-    event(ctx, actor, id, 'charge', `${input.description}: ${input.amountMinor}`, { chargeId: cid, reason: input.reason ?? null });
+    event(ctx, actor, id, 'charge', `${input.description}: ${formatMoney(input.amountMinor)}`, { chargeId: cid, reason: input.reason ?? null });
     ctx.audit(actor, 'rental.charge', 'rental', id, { ...input, chargeId: cid }, approver);
   });
   return getRental(ctx, actor, id);
@@ -1187,10 +1188,10 @@ export function addPayment(ctx: AppContext, actor: Actor, id: string, input: z.i
     const m = moneyOf(ctx, r);
     if (input.kind === 'deposit_refund') {
       if (r.status === 'active') throw conflict('BAD_STATUS', 'Thiết bị chưa nhận lại hết, chưa hoàn cọc được');
-      if (input.amountMinor > m.depositHeldMinor) throw badRequest(`Số hoàn lớn hơn tiền cọc đang giữ (${m.depositHeldMinor})`);
+      if (input.amountMinor > m.depositHeldMinor) throw badRequest(`Số hoàn lớn hơn tiền cọc đang giữ (${formatMoney(m.depositHeldMinor)})`);
     }
-    if (input.kind === 'payment' && input.amountMinor > Math.max(0, m.balanceMinor)) throw badRequest(`Số thu lớn hơn số còn phải thu (${Math.max(0, m.balanceMinor)})`);
-    if (input.kind === 'refund' && input.amountMinor > Math.max(0, -m.balanceMinor)) throw badRequest(`Số hoàn lớn hơn số khách trả thừa (${Math.max(0, -m.balanceMinor)})`);
+    if (input.kind === 'payment' && input.amountMinor > Math.max(0, m.balanceMinor)) throw badRequest(`Số thu lớn hơn số còn phải thu (${formatMoney(Math.max(0, m.balanceMinor))})`);
+    if (input.kind === 'refund' && input.amountMinor > Math.max(0, -m.balanceMinor)) throw badRequest(`Số hoàn lớn hơn số khách trả thừa (${formatMoney(Math.max(0, -m.balanceMinor))})`);
     const pid = addPaymentRow(ctx, actor, id, input.kind, input.method, input.amountMinor, shift.id, input.note ?? null, input.idempotencyKey);
     event(ctx, actor, id, 'payment', `${input.kind}: ${input.amountMinor}`, { paymentId: pid, method: input.method });
     ctx.audit(actor, 'rental.payment', 'rental', id, { kind: input.kind, method: input.method, amount: input.amountMinor });

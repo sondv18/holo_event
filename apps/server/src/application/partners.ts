@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-import { normalizePhone, normalizeSearch, type CustomerInput } from '@event/shared';
+import { formatMoney, normalizePhone, normalizeSearch, type CustomerInput } from '@event/shared';
 import type { z } from 'zod';
 import type { Row } from '../db/database.ts';
 import type { Actor, AppContext } from '../core/context.ts';
@@ -206,7 +206,7 @@ export function collectDebt(
     if (prev) return JSON.parse(prev.result_json);
     const shift = requireOpenShift(ctx);
     const c = getCustomer(ctx, customerId);
-    if (input.amountMinor > c.debtBalanceMinor) throw badRequest(`Số tiền thu lớn hơn số nợ hiện tại (${c.debtBalanceMinor})`);
+    if (input.amountMinor > c.debtBalanceMinor) throw badRequest(`Số tiền thu lớn hơn số nợ hiện tại (${formatMoney(c.debtBalanceMinor)})`);
     const id = uuidv7();
     const docNo = ctx.nextDocNo('TN');
     ctx.db.run(

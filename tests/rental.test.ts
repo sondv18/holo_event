@@ -151,7 +151,7 @@ describe('BR-08 điều kiện bàn giao', () => {
     await admin.ok('POST', '/admin/users', { username: 'nv1', fullName: 'Nhân viên', role: 'agent', password: 'nhanvien123', branchId: mach.branchId });
     const nv = await Client.login(env, 'nv1', 'nhanvien123');
     const chk = await nv.ok<any>('GET', `/rentals/${r.id}/handover-checks`);
-    expect(chk.problems.join(' ')).toContain('Chưa thu đủ cọc');
+    expect(chk.problems.join(' ')).toMatch(/Chưa thu đủ cọc \(còn thiếu \d{1,3}(\.\d{3})+ ₫\)/);
     const h = await nv.post(`/rentals/${r.id}/handover`, handoverBody(r));
     expect(h.statusCode).toBe(428);
     expect(h.json().details.permission).toBe('rentals.waive');
