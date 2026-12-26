@@ -1,6 +1,6 @@
 ﻿; SPDX-License-Identifier: GPL-3.0-or-later
 ; Bộ cài HOLO Event - cài theo người dùng (không cần quyền Administrator)
-; Build: makensis /DVERSION=0.1.7 /DSRCDIR=..\release\EventHoloAI /DOUTFILE=..\release\EventHoloAI-0.1.7-Setup.exe EventHoloAI.nsi
+; Build: makensis /DVERSION=0.1.8 /DSRCDIR=..\release\EventHoloAI /DOUTFILE=..\release\EventHoloAI-0.1.8-Setup.exe EventHoloAI.nsi
 Unicode true
 ManifestDPIAware true
 RequestExecutionLevel user
